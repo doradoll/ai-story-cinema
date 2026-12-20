@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI Cinematic Story Generator (Mobile Free Edition)</title>
+  <style>
+    :root {
+      --bg: #09090d;
+      --panel: #13131c;
+      --panel-2: #1b1b28;
+      --border: #2a2a3d;
+      --text: #f2f2f7;
+      --muted: #9b9bb3;
+      --accent: #e5a93c;
+      --accent-2: #7c5cff;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #181828 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 9, 13, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand { font-weight: 700; font-size: 1rem; letter-spacing: 0.3px; }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(229, 169, 60, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(229, 169, 60, 0.35);
+      white-space: nowrap;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    h2 { font-size: 1.05rem; margin: 0 0 10px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 105px; resize: vertical; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1; min-width: 120px; }
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent-2);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { background: var(--accent); color: #111; }
+    .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--danger); color: #fca5a5; }
+    .btn-sm { padding: 7px 10px; font-size: 0.78rem; }
+    .notice {
+      font-size: 0.8rem;
+      color: #d6d6e7;
+      background: rgba(124, 92, 255, 0.12);
+      border: 1px solid rgba(124, 92, 255, 0.35);
+      border-radius: 9px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .warn {
+      background: rgba(229, 169, 60, 0.1);
+      border-color: rgba(229, 169, 60, 0.35);
+      color: #f8dfa8;
+    }
+    .status-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+      min-height: 20px;
+      word-break: break-word;
+    }
+    .scene-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .scene-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .scene-thumb-wrap { margin: 8px 0; }
+    .scene-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #0b0b12;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #252538;
+      color: var(--muted);
+      max-width: 55%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pill.ready { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .pill.err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    canvas {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .meta-grid { display: grid; grid-template-columns: 1fr; gap: 8px; font-size: 0.84rem; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">AI <span>Cinematic</span> Story</div>
+    <span class="badge">Free Mode · Animated Film</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="input">1. Story</button>
+    <button class="tab-btn" data-tab="board">2. Scenes</button>
+    <button class="tab-btn" data-tab="studio">3. Film</button>
+    <button class="tab-btn" data-tab="library">4. Library</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: INPUT & SETTINGS -->
+    <section id="tab-input" class="section active">
+      <div class="notice warn">
+        <strong>Honest Free Mode Notice:</strong> Creates an <strong>animated illustrated film</strong> (AI scene illustrations + Ken Burns zoom/pan + browser voice narration + Web Audio music), not photorealistic AI video. Everything runs in your browser; keys stay in <code>localStorage</code>.
+      </div>
+
+      <div class="card">
+        <h2>API Keys (Stored Only on This Phone)</h2>
+        <label for="geminiKey">Google AI Studio Free Key (Required for Story Analysis)</label>
+        <input id="geminiKey" type="password" placeholder="AIza..." autocomplete="off" />
+
+        <label for="geminiModel">Gemini Model (Fetched Dynamically via ListModels)</label>
+        <div class="row">
+          <select id="geminiModel">
+            <option value="auto">Auto (Best Available Flash via ListModels)</option>
+          </select>
+          <button class="btn-ghost btn-sm" id="fetchModelsBtn" style="flex:0 0 auto;">Check Models</button>
+        </div>
+
+        <label for="imageProvider">Free Image Provider</label>
+        <select id="imageProvider">
+          <option value="aihorde">AI Horde (No key needed, 512×512, ~30–120s queue)</option>
+          <option value="pollinations">Pollinations (Requires free enter.pollinations.ai key)</option>
+        </select>
+
+        <label for="imageKey">Optional Image Key (AI Horde key OR Pollinations key)</label>
+        <input id="imageKey" type="password" placeholder="Leave blank for anonymous AI Horde (0000000000)" autocomplete="off" />
+        <div class="row" style="margin-top:10px;">
+          <button class="btn-ghost btn-sm" id="saveKeysBtn">Save Keys Locally</button>
+        </div>
+        <div class="status-line" id="keysStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2>Write, Speak, or Upload Story</h2>
+        <label for="projectTitle">Project Title</label>
+        <input id="projectTitle" type="text" dir="auto" placeholder="e.g., The Lighthouse at Midnight" />
+
+        <label for="storyText">Story Text (English, Arabic, or any language)</label>
+        <textarea id="storyText" dir="auto" placeholder="Write or dictate a short story (100–400 words works best for a 1-minute animated film)..."></textarea>
+
+        <label for="speechLang">Voice Input Language</label>
+        <select id="speechLang">
+          <option value="ar-SA">Arabic (ar-SA)</option>
+          <option value="en-US">English (en-US)</option>
+        </select>
+
+        <div class="row" style="margin-top:10px;">
+          <button class="btn-ghost" id="micBtn">Record Voice</button>
+          <label class="btn-ghost" style="margin:0;text-align:center;padding:11px 14px;border-radius:9px;cursor:pointer;color:var(--text);font-weight:600;font-size:0.9rem;">
+            Upload .TXT
+            <input id="txtUpload" type="file" accept=".txt,text/plain" style="display:none;" />
+          </label>
+        </div>
+        <div class="status-line" id="inputStatus"></div>
+
+        <button class="btn-gold" id="analyzeBtn" style="width:100%;margin-top:12px;">
+          Analyze Story with Gemini
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: STORYBOARD -->
+    <section id="tab-board" class="section">
+      <div class="card" id="analysisSummaryCard" style="display:none;">
+        <h2>Story Breakdown</h2>
+        <div class="meta-grid" id="analysisMeta"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="margin:0;">Storyboard Scenes</h2>
+          <button class="btn-gold btn-sm" id="generateAllImagesBtn">Generate All Images</button>
+        </div>
+        <div class="status-line" id="boardStatus">Analyze a story first, or open a saved project from Library.</div>
+      </div>
+
+      <div id="scenesContainer"></div>
+    </section>
+
+    <!-- TAB 3: FILM STUDIO & EXPORT -->
+    <section id="tab-studio" class="section">
+      <div class="notice warn">
+        <strong>Browser Audio Limit:</strong> <strong>Play Film (Live)</strong> speaks narration aloud via Android <code>speechSynthesis</code> + background music. <strong>Download Video</strong> records Canvas animation + Web Audio music + burned-in narration subtitles (Chrome Android does not allow capturing <code>speechSynthesis</code> into a video file).
+      </div>
+
+      <div class="card">
+        <canvas id="filmCanvas" width="960" height="540"></canvas>
+        <div class="status-line" id="studioStatus">Ready to preview or export.</div>
+        <div class="notice warn" id="voiceWarn" style="display:none;margin-top:8px;margin-bottom:0;"></div>
+
+        <label for="voiceSelect">Narration Voice (Live Play)</label>
+        <select id="voiceSelect"></select>
+
+        <label for="musicMoodSelect">Background Music Mood (Web Audio Synth)</label>
+        <select id="musicMoodSelect">
+          <option value="hopeful">Hopeful / Cinematic</option>
+          <option value="melancholic">Melancholic / Rain</option>
+          <option value="tense">Tense / Thriller</option>
+          <option value="mystery">Mystery / Sci-Fi</option>
+          <option value="epic">Epic / Adventure</option>
+          <option value="none">No Music</option>
+        </select>
+
+        <div class="row" style="margin-top:12px;">
+          <button class="btn-gold" id="playLiveBtn">Play Film (Live)</button>
+          <button class="btn-ghost" id="stopLiveBtn">Stop</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button id="exportVideoBtn">Render & Download Video</button>
+        </div>
+        <div id="downloadArea" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIBRARY -->
+    <section id="tab-library" class="section">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="margin:0;">Saved Projects (This Phone)</h2>
+          <button class="btn-ghost btn-sm" id="newProjectBtn">+ New Project</button>
+        </div>
+        <div class="status-line" id="libraryStatus"></div>
+      </div>
+      <div id="libraryList"></div>
+    </section>
+  </main>
+
+  <script>
+    // ==============================
+    // 1. IndexedDB Storage Layer
+    // ==============================
+    const DB_NAME = "ai_cinematic_story_db";
+    const DB_VERSION = 1;
+    let dbPromise = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("projects")) {
+            db.createObjectStore("projects", { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+
+    async function saveProjectToDB(proj) {
+      const db = await openDB();
+      proj.updatedAt = Date.now();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("projects", "readwrite");
+        tx.objectStore("projects").put(proj);
+        tx.oncomplete = () => resolve(proj);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllProjectsFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("projects", "readonly");
+        const req = tx.objectStore("projects").getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.updatedAt - a.updatedAt));
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteProjectFromDB(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction("projects", "readwrite");
+        tx.objectStore("projects").delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // ==============================
+    // 2. App State, Keys & URL Cleanup
+    // ==============================
+    const $ = (id) => document.getElementById(id);
+    const STYLE_SUFFIX = "cinematic still, 35mm film look, soft lighting";
+
+    let currentProject = createEmptyProject();
+    let livePlayback = { active: false, rafId: null, audioStop: null };
+    const imageUrlCache = new Map();
+    let activeVideoDownloadUrl = null;
+    let availableGeminiModels = [];
+    let userSelectedVoice = false;
+    let selectedVoiceName = "";
+    let currentSpeechToken = 0;
+
+    function createEmptyProject() {
+      return {
+        id: "proj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        title: "",
+        rawStory: "",
+        characters: [],
+        locations: [],
+        timeline: "",
+        musicMood: "hopeful",
+        scenes: [],
+        videoBlob: null,
+        videoExt: "webm",
+        updatedAt: Date.now()
+      };
+    }
+
+    function calcNarrationDuration(text) {
+      const words = (text || "").trim().split(/\s+/).filter(Boolean).length;
+      return Math.min(12, Math.max(4, Math.round(words * 0.45 + 1)));
+    }
+
+    function clearImageUrlCache() {
+      for (const entry of imageUrlCache.values()) {
+        URL.revokeObjectURL(entry.url);
+      }
+      imageUrlCache.clear();
+    }
+
+    function revokeDownloadUrl() {
+      if (activeVideoDownloadUrl) {
+        URL.revokeObjectURL(activeVideoDownloadUrl);
+        activeVideoDownloadUrl = null;
+      }
+    }
+
+    function loadSavedKeys() {
+      $("geminiKey").value = localStorage.getItem("acs_gemini_key") || "";
+      $("imageProvider").value = localStorage.getItem("acs_image_provider") || "aihorde";
+      $("imageKey").value = localStorage.getItem("acs_image_key") || "";
+      $("speechLang").value = localStorage.getItem("acs_speech_lang") || "ar-SA";
+    }
+
+    $("saveKeysBtn").onclick = () => {
+      localStorage.setItem("acs_gemini_key", $("geminiKey").value.trim());
+      localStorage.setItem("acs_gemini_model", $("geminiModel").value);
+      localStorage.setItem("acs_image_provider", $("imageProvider").value);
+      localStorage.setItem("acs_image_key", $("imageKey").value.trim());
+      $("keysStatus").textContent = "Saved locally on this phone.";
+    };
+
+    $("speechLang").onchange = () => {
+      localStorage.setItem("acs_speech_lang", $("speechLang").value);
+    };
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) =>
+        b.classList.toggle("active", b.dataset.tab === tabName)
+      );
+      document.querySelectorAll(".section").forEach((s) =>
+        s.classList.toggle("active", s.id === "tab-" + tabName)
+      );
+      if (tabName === "library") renderLibrary();
+      if (tabName === "board") renderStoryboard();
+      if (tabName === "studio") {
+        $("musicMoodSelect").value = currentProject.musicMood || "hopeful";
+        matchVoiceForProject();
+        renderDownloadLink();
+      }
+    }
+
+    // ==============================
+    // 3. Story Input (Mic Deduplication + TXT)
+    // ==============================
+    let recognition = null;
+    let isRecording = false;
+    let speechBaseText = "";
+
+    function mergeSpeechResults(results) {
+      const parts = [];
+      for (let i = 0; i < results.length; i++) {
+        if (!results[i].isFinal) continue;
+        const seg = (results[i][0]?.transcript || "").trim().replace(/\s+/g, " ");
+        if (!seg) continue;
+
+        const prev = parts[parts.length - 1] || "";
+        if (prev && seg === prev) continue;
+        if (prev && seg.toLowerCase().startsWith(prev.toLowerCase())) {
+          parts[parts.length - 1] = seg;
+          continue;
+        }
+        if (prev) {
+          const prevWords = prev.split(" ");
+          const segWords = seg.split(" ");
+          let overlap = 0;
+          const maxCheck = Math.min(prevWords.length, segWords.length);
+          for (let k = maxCheck; k >= 1; k--) {
+            const tail = prevWords.slice(-k).join(" ").toLowerCase();
+            const head = segWords.slice(0, k).join(" ").toLowerCase();
+            if (tail === head) {
+              overlap = k;
+              break;
+            }
+          }
+          const remainder = segWords.slice(overlap).join(" ");
+          if (remainder) parts.push(remainder);
+        } else {
+          parts.push(seg);
+        }
+      }
+      return parts.join(" ");
+    }
+
+    $("micBtn").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        $("inputStatus").textContent = "Web Speech API is not supported in this browser. Use Chrome on Android over HTTPS.";
+        return;
+      }
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      speechBaseText = $("storyText").value.trim();
+      recognition = new SR();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = $("speechLang").value || "en-US";
+
+      recognition.onstart = () => {
+        isRecording = true;
+        $("micBtn").textContent = "Stop Recording";
+        $("inputStatus").textContent = `Listening (${recognition.lang})...`;
+      };
+
+      recognition.onresult = (event) => {
+        const mergedFinal = mergeSpeechResults(event.results);
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (!event.results[i].isFinal) {
+            interim += (event.results[i][0]?.transcript || "") + " ";
+          }
+        }
+        $("storyText").value = [speechBaseText, mergedFinal].filter(Boolean).join(" ").trim();
+        if (interim.trim()) {
+          $("inputStatus").textContent = `Hearing: ${interim.trim()}`;
+        }
+      };
+
+      recognition.onerror = (e) => {
+        $("inputStatus").textContent = "Mic error: " + e.error;
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        $("micBtn").textContent = "Record Voice";
+        $("inputStatus").textContent = "Recording stopped.";
+      };
+
+      recognition.start();
+    };
+
+    $("txtUpload").onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      $("storyText").value = text.trim();
+      if (!$("projectTitle").value.trim()) {
+        $("projectTitle").value = file.name.replace(/\.txt$/i, "");
+      }
+      $("inputStatus").textContent = `Loaded ${file.name} (${text.length} chars).`;
+    };
+
+    // ==============================
+    // 4. Dynamic Gemini ListModels + Story Analysis
+    // ==============================
+    function scoreFlashModel(modelName) {
+      const lower = modelName.toLowerCase();
+      let score = 0;
+      if (lower.includes("flash")) score += 100;
+      if (!lower.includes("lite")) score += 20;
+      if (!lower.includes("exp") && !lower.includes("preview")) score += 10;
+      const verMatch = lower.match(/(\d+(?:\.\d+)?)/);
+      if (verMatch) score += parseFloat(verMatch[1]);
+      return score;
+    }
+
+    async function fetchAvailableGeminiModels(apiKey) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=100`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        const body = await res.text();
+        throw new Error(`ListModels HTTP ${res.status}: ${body.slice(0, 260)}`);
+      }
+      const data = await res.json();
+      const rawModels = data.models || [];
+
+      const excludedKeywords = ["tts", "image", "embedding", "aqa", "audio", "live", "robotics", "computer-use", "veo", "imagen"];
+      const candidates = rawModels
+        .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+        .map((m) => (m.name || "").replace(/^models\//, ""))
+        .filter((id) => id && !excludedKeywords.some((kw) => id.toLowerCase().includes(kw)));
+
+      if (!candidates.length) {
+        throw new Error("ListModels succeeded, but no text generateContent models were returned for this key.");
+      }
+
+      const flashModels = candidates.filter((id) => id.toLowerCase().includes("flash"));
+      const ordered = (flashModels.length ? flashModels : candidates).sort((a, b) => scoreFlashModel(b) - scoreFlashModel(a));
+      availableGeminiModels = ordered;
+      populateGeminiModelDropdown(ordered);
+      return ordered;
+    }
+
+    function populateGeminiModelDropdown(models) {
+      const sel = $("geminiModel");
+      const prev = localStorage.getItem("acs_gemini_model") || sel.value || "auto";
+      sel.innerHTML = `<option value="auto">Auto (Best Available Flash via ListModels)</option>` +
+        models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      if ([...sel.options].some((o) => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    $("fetchModelsBtn").onclick = async () => {
+      const apiKey = $("geminiKey").value.trim() || localStorage.getItem("acs_gemini_key") || "";
+      if (!apiKey) {
+        $("keysStatus").textContent = "Enter your Gemini API key first.";
+        return;
+      }
+      $("fetchModelsBtn").disabled = true;
+      $("keysStatus").textContent = "Calling Gemini ListModels...";
+      try {
+        const models = await fetchAvailableGeminiModels(apiKey);
+        $("keysStatus").textContent = `Found ${models.length} text model(s). Top pick: ${models[0]}`;
+      } catch (err) {
+        $("keysStatus").textContent = err.message;
+      } finally {
+        $("fetchModelsBtn").disabled = false;
+      }
+    };
+
+    async function callGeminiJSON(promptText) {
+      const apiKey = $("geminiKey").value.trim() || localStorage.getItem("acs_gemini_key") || "";
+      if (!apiKey) throw new Error("Enter your free Google AI Studio Gemini API key first.");
+
+      const orderedModels = availableGeminiModels.length
+        ? availableGeminiModels
+        : await fetchAvailableGeminiModels(apiKey);
+
+      const selected = $("geminiModel").value;
+      const modelsToTry = selected && selected !== "auto"
+        ? [selected, ...orderedModels.filter((m) => m !== selected)]
+        : orderedModels;
+
+      const errors = [];
+      for (const model of modelsToTry) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+
+          if (!res.ok) {
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              errMsg = errJson?.error?.message || JSON.stringify(errJson).slice(0, 220);
+            } catch {
+              errMsg = (await res.text()).slice(0, 220);
+            }
+            errors.push(`${model}: ${errMsg}`);
+            continue;
+          }
+
+          const data = await res.json();
+          const raw = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+          const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+          const parsed = JSON.parse(cleaned);
+          return { json: parsed, model };
+        } catch (err) {
+          errors.push(`${model}: ${err.message}`);
+          continue;
+        }
+      }
+
+      throw new Error("All available Gemini models failed: " + errors.slice(0, 4).join(" | "));
+    }
+
+    $("analyzeBtn").onclick = async () => {
+      const story = $("storyText").value.trim();
+      if (story.length < 20) {
+        $("inputStatus").textContent = "Please write or dictate at least a short paragraph first.";
+        return;
+      }
+
+      $("analyzeBtn").disabled = true;
+      $("inputStatus").textContent = "Fetching available Flash models & analyzing story...";
+
+      const prompt = `You are a film director and storyboard artist. Analyze the story below and return STRICT JSON matching this schema:
+{
+  "title": "short film title in the story's language",
+  "timeline_summary": "1-2 sentence chronological arc",
+  "music_mood": "one of: hopeful, melancholic, tense, mystery, epic",
+  "characters": [
+    {"name": "", "age": "", "appearance": "detailed physical description in English: hair, face, build, clothing", "voice": ""}
+  ],
+  "locations": [
+    {"name": "", "description": "in English"}
+  ],
+  "scenes": [
+    {
+      "title": "short scene title in the story's language",
+      "narration_text": "12-20 spoken words for voiceover in the EXACT SAME LANGUAGE as the input story",
+      "visual_prompt": "MUST ALWAYS BE IN ENGLISH. Must restate the full appearance from the characters list for every visible character, describe a wide composition with the main subject centered (so a square image can be cropped to 16:9), include setting and mood, no text/watermarks, and MUST end with: ${STYLE_SUFFIX}",
+      "mood": "1-2 words",
+      "camera_notes": "shot size & angle",
+      "lighting_notes": "lighting direction & color",
+      "motion_preset": "one of: zoom_in, zoom_out, pan_left, pan_right"
+    }
+  ]
+}
+CRITICAL RULES FOR EVERY SCENE:
+1. "visual_prompt" MUST ALWAYS BE IN ENGLISH, even if the story is Arabic.
+2. "narration_text" MUST stay in the input story's language.
+3. In every "visual_prompt", restate the full physical appearance of each visible character from "characters" (never use only their name).
+4. In every "visual_prompt", use a wide composition with the main subject centered so a 1:1 square image crops cleanly to 16:9.
+5. Every "visual_prompt" MUST end with the exact phrase: "${STYLE_SUFFIX}".
+Split into 6 to 10 scenes (~60 seconds total).
+
+STORY:
+${story}`;
+
+      try {
+        const { json, model } = await callGeminiJSON(prompt);
+        clearImageUrlCache();
+        revokeDownloadUrl();
+        currentProject = createEmptyProject();
+        currentProject.title = $("projectTitle").value.trim() || json.title || "Untitled Film";
+        currentProject.rawStory = story;
+        currentProject.timeline = json.timeline_summary || "";
+        currentProject.musicMood = json.music_mood || "hopeful";
+        currentProject.characters = json.characters || [];
+        currentProject.locations = json.locations || [];
+        currentProject.scenes = (json.scenes || []).map((s, idx) => {
+          const narration = s.narration_text || "";
+          return {
+            id: "sc_" + Date.now() + "_" + idx,
+            title: s.title || `Scene ${idx + 1}`,
+            narration_text: narration,
+            visual_prompt: s.visual_prompt || "",
+            mood: s.mood || "cinematic",
+            camera_notes: s.camera_notes || "wide shot, centered",
+            lighting_notes: s.lighting_notes || "soft cinematic lighting",
+            motion_preset: s.motion_preset || "zoom_in",
+            duration_sec: calcNarrationDuration(narration),
+            imageBlob: null,
+            status: "draft",
+            statusDetail: ""
+          };
+        });
+
+        $("projectTitle").value = currentProject.title;
+        await saveProjectToDB(currentProject);
+        $("inputStatus").textContent = `Analyzed with ${model}: ${currentProject.scenes.length} scenes created.`;
+        switchTab("board");
+      } catch (err) {
+        $("inputStatus").textContent = "Analysis failed: " + err.message;
+      } finally {
+        $("analyzeBtn").disabled = false;
+      }
+    };
+
+    // ==============================
+    // 5. Storyboard UI & Non-Destructive Updates
+    // ==============================
+    function getSceneImageURL(scene) {
+      if (!scene.imageBlob) return null;
+      const cached = imageUrlCache.get(scene.id);
+      if (cached && cached.blob === scene.imageBlob) return cached.url;
+      if (cached) URL.revokeObjectURL(cached.url);
+      const url = URL.createObjectURL(scene.imageBlob);
+      imageUrlCache.set(scene.id, { blob: scene.imageBlob, url });
+      return url;
+    }
+
+    function updateScenePill(sc) {
+      const pill = document.getElementById("pill-" + sc.id);
+      if (!pill) return;
+      pill.textContent = sc.statusDetail || sc.status;
+      pill.className = "pill" + (sc.status === "ready" ? " ready" : sc.status === "error" ? " err" : "");
+    }
+
+    function updateSceneCardMedia(sc) {
+      updateScenePill(sc);
+      const wrap = document.getElementById("thumb-" + sc.id);
+      if (!wrap) return;
+      const imgUrl = getSceneImageURL(sc);
+      wrap.innerHTML = imgUrl ? `<img class="scene-thumb" src="${imgUrl}" alt="${esc(sc.title)}" />` : "";
+    }
+
+    function renderStoryboard() {
+      const metaCard = $("analysisSummaryCard");
+      const metaDiv = $("analysisMeta");
+      const container = $("scenesContainer");
+
+      if (!currentProject.scenes.length) {
+        metaCard.style.display = "none";
+        container.innerHTML = "";
+        return;
+      }
+
+      metaCard.style.display = "block";
+      const charsHtml = (currentProject.characters || [])
+        .map((c) => `<div class="chip"><strong>${esc(c.name)}</strong> (${esc(c.age || "?")})<br>${esc(c.appearance)} · <em>${esc(c.voice || "")}</em></div>`)
+        .join("");
+      const locsHtml = (currentProject.locations || [])
+        .map((l) => `<div class="chip"><strong>${esc(l.name)}</strong>: ${esc(l.description)}</div>`)
+        .join("");
+
+      metaDiv.innerHTML = `
+        <div><strong>Timeline:</strong> ${esc(currentProject.timeline)}</div>
+        <div><strong>Suggested Music:</strong> ${esc(currentProject.musicMood)}</div>
+        <div><strong>Characters:</strong><div class="chip-list">${charsHtml || "<span class='pill'>None</span>"}</div></div>
+        <div><strong>Locations:</strong><div class="chip-list">${locsHtml || "<span class='pill'>None</span>"}</div></div>
+      `;
+
+      container.innerHTML = "";
+      currentProject.scenes.forEach((sc, idx) => {
+        const el = document.createElement("div");
+        el.className = "scene-card";
+        el.id = "card-" + sc.id;
+        const imgUrl = getSceneImageURL(sc);
+        const pillClass = sc.status === "ready" ? "ready" : sc.status === "error" ? "err" : "";
+
+        el.innerHTML = `
+          <div class="scene-head">
+            <strong dir="auto">#${idx + 1} · ${esc(sc.title)}</strong>
+            <span class="pill ${pillClass}" id="pill-${esc(sc.id)}">${esc(sc.statusDetail || sc.status)}</span>
+          </div>
+          <div class="scene-thumb-wrap" id="thumb-${esc(sc.id)}">
+            ${imgUrl ? `<img class="scene-thumb" src="${imgUrl}" alt="Scene ${idx + 1}" />` : ""}
+          </div>
+          <label>Narration (Story Language — auto-calculates duration)</label>
+          <textarea rows="2" dir="auto" data-f="narration_text">${esc(sc.narration_text)}</textarea>
+          <label>Visual Prompt (Always English for Image AI)</label>
+          <textarea rows="3" dir="ltr" data-f="visual_prompt">${esc(sc.visual_prompt)}</textarea>
+          <div class="row">
+            <div>
+              <label>Camera Motion</label>
+              <select data-f="motion_preset">
+                <option value="zoom_in" ${sc.motion_preset==="zoom_in"?"selected":""}>Zoom In</option>
+                <option value="zoom_out" ${sc.motion_preset==="zoom_out"?"selected":""}>Zoom Out</option>
+                <option value="pan_left" ${sc.motion_preset==="pan_left"?"selected":""}>Pan Left</option>
+                <option value="pan_right" ${sc.motion_preset==="pan_right"?"selected":""}>Pan Right</option>
+              </select>
+            </div>
+            <div>
+              <label>Duration (sec, editable)</label>
+              <input type="number" min="4" max="12" data-f="duration_sec" value="${sc.duration_sec}" />
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Camera Notes</label>
+              <input type="text" data-f="camera_notes" value="${esc(sc.camera_notes)}" />
+            </div>
+            <div>
+              <label>Lighting Notes</label>
+              <input type="text" data-f="lighting_notes" value="${esc(sc.lighting_notes)}" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn-gold btn-sm" data-act="genImg">Generate Image</button>
+            <button class="btn-ghost btn-sm" data-act="regenText">Rewrite Scene</button>
+            <button class="btn-ghost btn-sm" data-act="up" ${idx===0?"disabled":""}>Up</button>
+            <button class="btn-ghost btn-sm" data-act="down" ${idx===currentProject.scenes.length-1?"disabled":""}>Down</button>
+            <button class="btn-danger btn-sm" data-act="del">Delete</button>
+          </div>
+        `;
+
+        const durInput = el.querySelector('input[data-f="duration_sec"]');
+        let saveTimer = null;
+        el.querySelectorAll("[data-f]").forEach((input) => {
+          const syncField = () => {
+            const field = input.dataset.f;
+            if (field === "duration_sec") {
+              sc.duration_sec = Math.min(12, Math.max(4, Number(input.value) || 4));
+            } else {
+              sc[field] = input.value;
+              if (field === "narration_text") {
+                sc.duration_sec = calcNarrationDuration(sc.narration_text);
+                if (durInput) durInput.value = sc.duration_sec;
+              }
+            }
+          };
+          input.oninput = () => {
+            syncField();
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => saveProjectToDB(currentProject), 400);
+          };
+          input.onchange = async () => {
+            syncField();
+            if (input.dataset.f === "duration_sec") input.value = sc.duration_sec;
+            await saveProjectToDB(currentProject);
+          };
+        });
+
+        el.querySelector('[data-act="genImg"]').onclick = () => generateImageForScene(sc);
+        el.querySelector('[data-act="regenText"]').onclick = () => regenerateSceneWithGemini(sc);
+        el.querySelector('[data-act="up"]').onclick = async () => {
+          [currentProject.scenes[idx - 1], currentProject.scenes[idx]] = [currentProject.scenes[idx], currentProject.scenes[idx - 1]];
+          await saveProjectToDB(currentProject);
+          renderStoryboard();
+        };
+        el.querySelector('[data-act="down"]').onclick = async () => {
+          [currentProject.scenes[idx + 1], currentProject.scenes[idx]] = [currentProject.scenes[idx], currentProject.scenes[idx + 1]];
+          await saveProjectToDB(currentProject);
+          renderStoryboard();
+        };
+        el.querySelector('[data-act="del"]').onclick = async () => {
+          const cached = imageUrlCache.get(sc.id);
+          if (cached) {
+            URL.revokeObjectURL(cached.url);
+            imageUrlCache.delete(sc.id);
+          }
+          currentProject.scenes.splice(idx, 1);
+          await saveProjectToDB(currentProject);
+          renderStoryboard();
+        };
+
+        container.appendChild(el);
+      });
+    }
+
+    async function regenerateSceneWithGemini(sc) {
+      sc.status = "working";
+      sc.statusDetail = "Rewriting...";
+      updateScenePill(sc);
+      try {
+        const { json } = await callGeminiJSON(
+          `Rewrite this single film scene to be stronger and more cinematic.
+RULES:
+1. "visual_prompt" MUST ALWAYS BE IN ENGLISH.
+2. Restate the full appearance of every visible character from the Characters list below in "visual_prompt".
+3. Use a wide composition with the main subject centered so a square image can be cropped to 16:9.
+4. "visual_prompt" MUST end with: "${STYLE_SUFFIX}".
+5. "narration_text" and "title" MUST stay in the same language as the current scene's narration_text.
+Return STRICT JSON {"title","narration_text","visual_prompt","camera_notes","lighting_notes"}.
+Characters: ${JSON.stringify(currentProject.characters || [])}
+Current scene: ${JSON.stringify({
+            title: sc.title,
+            narration_text: sc.narration_text,
+            visual_prompt: sc.visual_prompt,
+            camera_notes: sc.camera_notes,
+            lighting_notes: sc.lighting_notes
+          })}`
+        );
+        sc.title = json.title || sc.title;
+        sc.narration_text = json.narration_text || sc.narration_text;
+        sc.duration_sec = calcNarrationDuration(sc.narration_text);
+        sc.visual_prompt = json.visual_prompt || sc.visual_prompt;
+        sc.camera_notes = json.camera_notes || sc.camera_notes;
+        sc.lighting_notes = json.lighting_notes || sc.lighting_notes;
+        sc.status = sc.imageBlob ? "ready" : "draft";
+        sc.statusDetail = sc.imageBlob ? "ready" : "rewritten";
+        await saveProjectToDB(currentProject);
+        renderStoryboard();
+      } catch (err) {
+        sc.status = "error";
+        sc.statusDetail = err.message.slice(0, 70);
+        updateScenePill(sc);
+      }
+    }
+
+    // ==============================
+    // 6. Free Image Generation (Non-Destructive Polling + 10m Timeout)
+    // ==============================
+    function formatHordePrompt(prompt, maxLen = 900) {
+      const p = (prompt || "").trim();
+      if (p.length <= maxLen) return p;
+
+      const lowerP = p.toLowerCase();
+      const suffixIdx = lowerP.lastIndexOf(STYLE_SUFFIX.toLowerCase());
+      const body = suffixIdx !== -1
+        ? p.slice(0, suffixIdx).replace(/[\s,]+$/, "")
+        : p;
+
+      const sep = ", ";
+      const maxBody = maxLen - STYLE_SUFFIX.length - sep.length;
+      const truncatedBody = body.slice(0, Math.max(0, maxBody)).replace(/[\s,]+$/, "");
+      return truncatedBody ? `${truncatedBody}${sep}${STYLE_SUFFIX}` : STYLE_SUFFIX;
+    }
+
+    async function generateImageForScene(sc) {
+      const provider = $("imageProvider").value;
+      const customKey = $("imageKey").value.trim() || localStorage.getItem("acs_image_key") || "";
+
+      sc.status = "generating";
+      sc.statusDetail = "Submitting...";
+      updateScenePill(sc);
+
+      try {
+        let blob;
+        if (provider === "pollinations") {
+          if (!customKey) throw new Error("Pollinations requires a free key from enter.pollinations.ai");
+          const url = `https://gen.pollinations.ai/image/${encodeURIComponent(sc.visual_prompt)}?width=768&height=432&nologo=true&key=${encodeURIComponent(customKey)}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`Pollinations HTTP ${res.status}`);
+          blob = await res.blob();
+        } else {
+          blob = await generateWithAIHorde(sc.visual_prompt, customKey || "0000000000", (detail) => {
+            sc.statusDetail = detail;
+            updateScenePill(sc);
+          });
+        }
+
+        sc.imageBlob = blob;
+        sc.status = "ready";
+        sc.statusDetail = "ready";
+        await saveProjectToDB(currentProject);
+        updateSceneCardMedia(sc);
+      } catch (err) {
+        sc.status = "error";
+        sc.statusDetail = err.message.slice(0, 70);
+        updateScenePill(sc);
+      }
+    }
+
+    async function generateWithAIHorde(prompt, apiKey, onProgress) {
+      const headers = {
+        "Content-Type": "application/json",
+        "apikey": apiKey,
+        "Client-Agent": "AICinematicStoryMobile:1.0:web"
+      };
+      const safePrompt = formatHordePrompt(prompt, 900);
+      const submitRes = await fetch("https://aihorde.net/api/v2/generate/async", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          prompt: safePrompt,
+          params: { width: 512, height: 512, steps: 20, n: 1, sampler_name: "k_euler_a" },
+          nsfw: false,
+          censor_nsfw: true,
+          r2: false
+        })
+      });
+      if (!submitRes.ok) {
+        throw new Error(`AI Horde HTTP ${submitRes.status}: ${(await submitRes.text()).slice(0, 120)}`);
+      }
+      const { id } = await submitRes.json();
+
+      const deadline = Date.now() + 10 * 60 * 1000;
+      let done = false;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 3500));
+        const chkRes = await fetch(`https://aihorde.net/api/v2/generate/check/${id}`, { headers });
+        if (!chkRes.ok) continue;
+        const chk = await chkRes.json();
+        if (chk.faulted) throw new Error("AI Horde worker faulted");
+        if (!chk.is_possible) throw new Error("No AI Horde workers available for this request");
+        if (chk.done) {
+          done = true;
+          break;
+        }
+        onProgress(`Queue #${chk.queue_position ?? "?"} · ~${chk.wait_time ?? "?"}s`);
+      }
+
+      if (!done) {
+        throw new Error("Queue too long, try again");
+      }
+
+      const statRes = await fetch(`https://aihorde.net/api/v2/generate/status/${id}`, { headers });
+      if (!statRes.ok) throw new Error(`AI Horde status HTTP ${statRes.status}`);
+      const stat = await statRes.json();
+      const imgData = stat?.generations?.[0]?.img;
+      if (!imgData) throw new Error("AI Horde returned no image");
+
+      if (imgData.startsWith("http")) {
+        const r = await fetch(imgData);
+        return await r.blob();
+      }
+      const bin = atob(imgData);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: "image/webp" });
+    }
+
+    $("generateAllImagesBtn").onclick = async () => {
+      if (!currentProject.scenes.length) return;
+      $("generateAllImagesBtn").disabled = true;
+      let wakeLock = null;
+      try {
+        if ("wakeLock" in navigator) {
+          try {
+            wakeLock = await navigator.wakeLock.request("screen");
+          } catch {}
+        }
+        $("boardStatus").textContent = `Generating missing scene images sequentially...${wakeLock ? " (Wake Lock ON)" : ""}`;
+        for (const sc of currentProject.scenes) {
+          if (!sc.imageBlob) {
+            await generateImageForScene(sc);
+          }
+        }
+        $("boardStatus").textContent = "Batch image pass finished.";
+      } finally {
+        if (wakeLock) await wakeLock.release().catch(() => {});
+        $("generateAllImagesBtn").disabled = false;
+      }
+    };
+
+    // ==============================
+    // 7. Voices, Music Synth & Canvas Renderer
+    // ==============================
+    function detectNarrationLang() {
+      const sample = (currentProject.scenes || []).map((s) => s.narration_text).join(" ") || currentProject.rawStory || "";
+      if (/[\u0600-\u06FF]/.test(sample)) return "ar";
+      return "en";
+    }
+
+    $("voiceSelect").onchange = () => {
+      userSelectedVoice = true;
+      const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      const idx = Number($("voiceSelect").value);
+      selectedVoiceName = voices[idx]?.name || "";
+    };
+
+    function populateVoices() {
+      const sel = $("voiceSelect");
+      const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      sel.innerHTML = voices.length
+        ? voices.map((v, i) => `<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")
+        : `<option value="">No system voices detected</option>`;
+
+      if (userSelectedVoice && selectedVoiceName) {
+        const prevIdx = voices.findIndex((v) => v.name === selectedVoiceName);
+        if (prevIdx >= 0) sel.value = String(prevIdx);
+      }
+      matchVoiceForProject();
+    }
+
+    function matchVoiceForProject() {
+      const warnEl = $("voiceWarn");
+      if (!window.speechSynthesis) {
+        warnEl.style.display = "block";
+        warnEl.textContent = "Speech Synthesis is unavailable in this browser.";
+        return;
+      }
+      const voices = speechSynthesis.getVoices();
+      const targetLang = detectNarrationLang();
+      if (!voices.length) {
+        warnEl.style.display = "block";
+        warnEl.textContent = "No system TTS voices reported yet by Android. Try tapping Play or check Android Text-to-speech settings.";
+        return;
+      }
+      const matchIdx = voices.findIndex((v) => (v.lang || "").toLowerCase().startsWith(targetLang));
+      if (!userSelectedVoice && matchIdx >= 0) {
+        $("voiceSelect").value = String(matchIdx);
+      }
+      if (matchIdx >= 0) {
+        warnEl.style.display = "none";
+      } else {
+        warnEl.style.display = "block";
+        warnEl.textContent = `Warning: No "${targetLang}" voice found in your browser's Speech Synthesis voices. Live narration may fail or mispronounce unless you install a "${targetLang}" voice in Android Settings → Text-to-speech output.`;
+      }
+    }
+
+    if (window.speechSynthesis) {
+      populateVoices();
+      speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function startMoodMusic(audioCtx, destNode, mood) {
+      if (mood === "none") return () => {};
+
+      const scales = {
+        hopeful: [261.63, 329.63, 392.0, 493.88],
+        melancholic: [220.0, 261.63, 329.63, 392.0],
+        tense: [146.83, 174.61, 207.65, 293.66],
+        mystery: [196.0, 233.08, 293.66, 369.99],
+        epic: [196.0, 246.94, 293.66, 392.0]
+      };
+      const notes = scales[mood] || scales.hopeful;
+      const master = audioCtx.createGain();
+      master.gain.value = 0.14;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = mood === "tense" ? 650 : 1100;
+      filter.connect(master);
+      master.connect(destNode);
+
+      let step = 0;
+      let stopped = false;
+
+      const playChord = () => {
+        if (stopped) return;
+        const now = audioCtx.currentTime;
+        const root = notes[step % notes.length];
+        const fifth = notes[(step + 2) % notes.length];
+        [root * 0.5, root, fifth].forEach((freq) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = mood === "tense" ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.25, now + 0.6);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 3.4);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(now);
+          osc.stop(now + 3.5);
+        });
+        step++;
+      };
+
+      playChord();
+      const timer = setInterval(playChord, 3200);
+      return () => {
+        stopped = true;
+        clearInterval(timer);
+        try { master.disconnect(); } catch {}
+      };
+    }
+
+    async function loadBitmap(blob) {
+      return await createImageBitmap(blob);
+    }
+
+    function drawKenBurnsFrame(ctx, w, h, img, progress, motionPreset, subtitleText, sceneTitle) {
+      ctx.fillStyle = "#050508";
+      ctx.fillRect(0, 0, w, h);
+
+      if (img) {
+        const imgAspect = img.width / img.height;
+        const canvasAspect = w / h;
+        let baseW, baseH;
+        if (imgAspect > canvasAspect) {
+          baseH = h;
+          baseW = h * imgAspect;
+        } else {
+          baseW = w;
+          baseH = w / imgAspect;
+        }
+
+        let scale = 1.08;
+        let tx = 0;
+        if (motionPreset === "zoom_in") scale = 1.0 + 0.14 * progress;
+        else if (motionPreset === "zoom_out") scale = 1.14 - 0.14 * progress;
+        else if (motionPreset === "pan_left") { scale = 1.15; tx = (0.06 - 0.12 * progress) * w; }
+        else if (motionPreset === "pan_right") { scale = 1.15; tx = (-0.06 + 0.12 * progress) * w; }
+
+        const dw = baseW * scale;
+        const dh = baseH * scale;
+        const dx = (w - dw) / 2 + tx;
+        const dy = (h - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      } else {
+        ctx.fillStyle = "#888";
+        ctx.font = "20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`Missing image: ${sceneTitle}`, w / 2, h / 2);
+      }
+
+      const grad = ctx.createLinearGradient(0, h * 0.65, 0, h);
+      grad.addColorStop(0, "rgba(0,0,0,0)");
+      grad.addColorStop(1, "rgba(0,0,0,0.82)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+      if (subtitleText) {
+        const isRTL = /[\u0600-\u06FF]/.test(subtitleText);
+        ctx.save();
+        if ("direction" in ctx) ctx.direction = isRTL ? "rtl" : "ltr";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        wrapText(ctx, subtitleText, w / 2, h - 54, w - 90, 28);
+        ctx.restore();
+      }
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(/\s+/);
+      let line = "";
+      const lines = [];
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      const startY = y - (lines.length - 1) * (lineHeight * 0.5);
+      lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
+    }
+
+    function speakText(text, onDone) {
+      const myToken = ++currentSpeechToken;
+      let finished = false;
+      const finish = () => {
+        if (finished || myToken !== currentSpeechToken) return;
+        finished = true;
+        if (onDone) onDone();
+      };
+
+      if (!window.speechSynthesis || !text || !text.trim()) {
+        finish();
+        return;
+      }
+
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = speechSynthesis.getVoices();
+      const idx = Number($("voiceSelect").value);
+      if (voices[idx]) {
+        u.voice = voices[idx];
+        u.lang = voices[idx].lang;
+      } else {
+        u.lang = /[\u0600-\u06FF]/.test(text) ? "ar-SA" : "en-US";
+      }
+      u.rate = 0.98;
+      u.onend = finish;
+      u.onerror = finish;
+      speechSynthesis.speak(u);
+    }
+
+    function stopPlayback() {
+      currentSpeechToken++;
+      livePlayback.active = false;
+      if (livePlayback.rafId) {
+        cancelAnimationFrame(livePlayback.rafId);
+        livePlayback.rafId = null;
+      }
+      if (livePlayback.audioStop) {
+        const stopFn = livePlayback.audioStop;
+        livePlayback.audioStop = null;
+        stopFn();
+      }
+      if (window.speechSynthesis) speechSynthesis.cancel();
+    }
+
+    $("stopLiveBtn").onclick = () => {
+      stopPlayback();
+      $("studioStatus").textContent = "Playback stopped.";
+    };
+
+    $("playLiveBtn").onclick = async () => {
+      if (!currentProject.scenes.length) {
+        $("studioStatus").textContent = "No scenes to play.";
+        return;
+      }
+      stopPlayback();
+      matchVoiceForProject();
+
+      const canvas = $("filmCanvas");
+      const ctx = canvas.getContext("2d");
+      const bitmaps = await Promise.all(
+        currentProject.scenes.map((s) => (s.imageBlob ? loadBitmap(s.imageBlob) : Promise.resolve(null)))
+      );
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      const stopMusic = startMoodMusic(audioCtx, audioCtx.destination, $("musicMoodSelect").value);
+
+      let audioClosed = false;
+      livePlayback.active = true;
+      livePlayback.audioStop = () => {
+        if (audioClosed) return;
+        audioClosed = true;
+        stopMusic();
+        bitmaps.forEach((b) => b?.close?.());
+        if (audioCtx.state !== "closed") {
+          audioCtx.close().catch(() => {});
+        }
+      };
+
+      let sceneIdx = 0;
+      let sceneStart = performance.now();
+      let speechDone = false;
+
+      const startSceneSpeech = (idx) => {
+        speechDone = false;
+        speakText(currentProject.scenes[idx].narration_text, () => {
+          speechDone = true;
+        });
+      };
+
+      startSceneSpeech(0);
+      $("studioStatus").textContent = `Playing Scene 1 / ${currentProject.scenes.length}`;
+
+      const tick = (now) => {
+        if (!livePlayback.active) return;
+        const sc = currentProject.scenes[sceneIdx];
+        const durMs = (sc.duration_sec || 6) * 1000;
+        const elapsed = now - sceneStart;
+        const progress = Math.min(1, elapsed / durMs);
+
+        drawKenBurnsFrame(ctx, canvas.width, canvas.height, bitmaps[sceneIdx], progress, sc.motion_preset, sc.narration_text, sc.title);
+
+        if (elapsed >= durMs && !speechDone && elapsed < durMs + 4000) {
+          $("studioStatus").textContent = `Scene ${sceneIdx + 1}/${currentProject.scenes.length} · Finishing narration...`;
+        }
+
+        const canAdvance = elapsed >= durMs && (speechDone || elapsed >= durMs + 4000);
+        if (canAdvance) {
+          sceneIdx++;
+          if (sceneIdx >= currentProject.scenes.length) {
+            stopPlayback();
+            $("studioStatus").textContent = "Finished live playback.";
+            return;
+          }
+          sceneStart = now;
+          startSceneSpeech(sceneIdx);
+          $("studioStatus").textContent = `Playing Scene ${sceneIdx + 1} / ${currentProject.scenes.length}`;
+        }
+        livePlayback.rafId = requestAnimationFrame(tick);
+      };
+      livePlayback.rafId = requestAnimationFrame(tick);
+    };
+
+    // ==============================
+    // 8. Export Film with MediaRecorder + Wake Lock (Fixed Duration)
+    // ==============================
+    function pickSupportedMime() {
+      const candidates = [
+        { mime: "video/mp4;codecs=avc1,mp4a.40.2", ext: "mp4" },
+        { mime: "video/mp4", ext: "mp4" },
+        { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
+        { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
+        { mime: "video/webm", ext: "webm" }
+      ];
+      for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c.mime)) return c;
+      }
+      return { mime: "", ext: "webm" };
+    }
+
+    $("exportVideoBtn").onclick = async () => {
+      if (!currentProject.scenes.length) {
+        $("studioStatus").textContent = "Create scenes first.";
+        return;
+      }
+      stopPlayback();
+      $("exportVideoBtn").disabled = true;
+      $("playLiveBtn").disabled = true;
+
+      let wakeLock = null;
+      let audioCtx = null;
+      let stopMusic = null;
+      let bitmaps = [];
+
+      try {
+        if ("wakeLock" in navigator) {
+          try {
+            wakeLock = await navigator.wakeLock.request("screen");
+          } catch {}
+        }
+
+        const canvas = $("filmCanvas");
+        const ctx = canvas.getContext("2d");
+        bitmaps = await Promise.all(
+          currentProject.scenes.map((s) => (s.imageBlob ? loadBitmap(s.imageBlob) : Promise.resolve(null)))
+        );
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") await audioCtx.resume();
+        const dest = audioCtx.createMediaStreamDestination();
+        stopMusic = startMoodMusic(audioCtx, dest, $("musicMoodSelect").value);
+
+        const canvasStream = canvas.captureStream(24);
+        const combined = new MediaStream([
+          ...canvasStream.getVideoTracks(),
+          ...dest.stream.getAudioTracks()
+        ]);
+
+        const { mime, ext } = pickSupportedMime();
+        const recorder = mime
+          ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 2_000_000 })
+          : new MediaRecorder(combined);
+
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+        const donePromise = new Promise((resolve) => {
+          recorder.onstop = () => resolve();
+        });
+
+        recorder.start(500);
+
+        let sceneIdx = 0;
+        let sceneStart = performance.now();
+        const totalScenes = currentProject.scenes.length;
+
+        await new Promise((resolveRender) => {
+          const frame = (now) => {
+            const sc = currentProject.scenes[sceneIdx];
+            const durMs = (sc.duration_sec || 6) * 1000;
+            const elapsed = now - sceneStart;
+            const progress = Math.min(1, elapsed / durMs);
+
+            drawKenBurnsFrame(ctx, canvas.width, canvas.height, bitmaps[sceneIdx], progress, sc.motion_preset, sc.narration_text, sc.title);
+            $("studioStatus").textContent = `Recording Scene ${sceneIdx + 1}/${totalScenes} (${Math.round(progress * 100)}%)${wakeLock ? " · Wake Lock ON" : ""}`;
+
+            if (elapsed >= durMs) {
+              sceneIdx++;
+              if (sceneIdx >= totalScenes) {
+                resolveRender();
+                return;
+              }
+              sceneStart = now;
+            }
+            requestAnimationFrame(frame);
+          };
+          requestAnimationFrame(frame);
+        });
+
+        recorder.stop();
+        await donePromise;
+
+        const outBlob = new Blob(chunks, { type: mime || `video/${ext}` });
+        currentProject.videoBlob = outBlob;
+        currentProject.videoExt = ext;
+        await saveProjectToDB(currentProject);
+
+        $("studioStatus").textContent = `Export complete (${(outBlob.size / 1024 / 1024).toFixed(2)} MB .${ext}).`;
+        renderDownloadLink();
+      } catch (err) {
+        $("studioStatus").textContent = "Export failed: " + err.message;
+      } finally {
+        if (stopMusic) stopMusic();
+        if (audioCtx && audioCtx.state !== "closed") {
+          await audioCtx.close().catch(() => {});
+        }
+        bitmaps.forEach((b) => b?.close?.());
+        if (wakeLock) await wakeLock.release().catch(() => {});
+        $("exportVideoBtn").disabled = false;
+        $("playLiveBtn").disabled = false;
+      }
+    };
+
+    function renderDownloadLink() {
+      const area = $("downloadArea");
+      revokeDownloadUrl();
+      if (!currentProject.videoBlob) {
+        area.innerHTML = "";
+        return;
+      }
+      activeVideoDownloadUrl = URL.createObjectURL(currentProject.videoBlob);
+      const safeName = (currentProject.title || "story-film").replace(/[^a-z0-9_-]+/gi, "_");
+      area.innerHTML = `
+        <a href="${activeVideoDownloadUrl}" download="${safeName}.${currentProject.videoExt || "webm"}"
+           style="display:block;text-align:center;background:#22c55e;color:#08120a;padding:12px;border-radius:9px;font-weight:700;text-decoration:none;">
+          Download Film (.${currentProject.videoExt || "webm"})
+        </a>
+      `;
+    }
+
+    // ==============================
+    // 9. Project Library
+    // ==============================
+    $("newProjectBtn").onclick = () => {
+      stopPlayback();
+      clearImageUrlCache();
+      revokeDownloadUrl();
+      currentProject = createEmptyProject();
+      $("projectTitle").value = "";
+      $("storyText").value = "";
+      switchTab("input");
+    };
+
+    async function renderLibrary() {
+      const list = $("libraryList");
+      const projects = await getAllProjectsFromDB();
+      $("libraryStatus").textContent = `${projects.length} saved project(s) in browser IndexedDB.`;
+      if (!projects.length) {
+        list.innerHTML = `<div class="card">No saved projects yet.</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      projects.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="row" style="justify-content:space-between;">
+            <strong dir="auto">${esc(p.title || "Untitled")}</strong>
+            <span class="pill">${p.scenes?.length || 0} scenes</span>
+          </div>
+          <div class="status-line">${new Date(p.updatedAt).toLocaleString()}</div>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn-gold btn-sm" data-act="open">Open</button>
+            <button class="btn-danger btn-sm" data-act="del">Delete</button>
+          </div>
+        `;
+        card.querySelector('[data-act="open"]').onclick = () => {
+          stopPlayback();
+          clearImageUrlCache();
+          revokeDownloadUrl();
+          currentProject = p;
+          $("projectTitle").value = p.title || "";
+          $("storyText").value = p.rawStory || "";
+          switchTab("board");
+        };
+        card.querySelector('[data-act="del"]').onclick = async () => {
+          await deleteProjectFromDB(p.id);
+          renderLibrary();
+        };
+        list.appendChild(card);
+      });
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    loadSavedKeys();
+  </script>
+</body>
+</html>
